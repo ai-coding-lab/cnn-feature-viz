@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CNN Feature Visualization</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>CNN Feature Visualization</h1>
+            <p class="subtitle">畳み込みニューラルネットワークの特徴抽出を可視化</p>
+        </header>
+
+        <main>
+            <!-- Input Section -->
+            <section class="input-section">
+                <h2>入力</h2>
+                <div class="input-controls">
+                    <canvas id="draw-canvas" width="280" height="280"></canvas>
+                    <div class="input-buttons">
+                        <button id="clear-btn">クリア</button>
+                        <button id="predict-btn">認識</button>
+                    </div>
+                    <div class="sample-images">
+                        <span>サンプル:</span>
+                        <div class="sample-grid" id="sample-grid"></div>
+                    </div>
+                </div>
+                <div class="prediction-result" id="prediction-result">
+                    <span class="result-label">認識結果:</span>
+                    <span class="result-value" id="result-value">-</span>
+                </div>
+            </section>
+
+            <!-- Visualization Section -->
+            <section class="viz-section">
+                <h2>CNN構造</h2>
+                <div class="layer-tabs">
+                    <button class="layer-tab active" data-layer="conv1">Conv1 (16)</button>
+                    <button class="layer-tab" data-layer="pool1">Pool1</button>
+                    <button class="layer-tab" data-layer="conv2">Conv2 (32)</button>
+                    <button class="layer-tab" data-layer="pool2">Pool2</button>
+                </div>
+
+                <div class="viz-content">
+                    <div class="feature-maps">
+                        <h3>特徴マップ</h3>
+                        <div class="feature-grid" id="feature-grid"></div>
+                    </div>
+                    <div class="filters">
+                        <h3>フィルタの重み</h3>
+                        <div class="filter-grid" id="filter-grid"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Convolution Animation Section -->
+            <section class="conv-animation-section">
+                <h2>畳み込み演算</h2>
+                <div class="animation-controls">
+                    <button id="play-conv-btn">▶ 演算を表示</button>
+                    <label>
+                        <input type="checkbox" id="auto-play"> 自動再生
+                    </label>
+                </div>
+                <div class="conv-demo">
+                    <div class="conv-input">
+                        <h4>入力パッチ</h4>
+                        <canvas id="conv-input-canvas" width="120" height="120"></canvas>
+                    </div>
+                    <div class="conv-operator">×</div>
+                    <div class="conv-filter">
+                        <h4>フィルタ</h4>
+                        <canvas id="conv-filter-canvas" width="120" height="120"></canvas>
+                    </div>
+                    <div class="conv-operator">=</div>
+                    <div class="conv-output">
+                        <h4>出力値</h4>
+                        <div class="output-value" id="conv-output-value">0.00</div>
+                    </div>
+                </div>
+                <div class="conv-formula">
+                    <code>出力 = Σ(入力 × フィルタ) + バイアス</code>
+                </div>
+            </section>
+
+            <!-- Network Architecture -->
+            <section class="architecture-section">
+                <h2>ネットワーク構造</h2>
+                <div class="architecture-diagram" id="architecture-diagram">
+                    <div class="arch-layer" data-layer="input">
+                        <div class="arch-box">入力<br>28×28×1</div>
+                    </div>
+                    <div class="arch-arrow">→</div>
+                    <div class="arch-layer" data-layer="conv1">
+                        <div class="arch-box">Conv1<br>26×26×16</div>
+                    </div>
+                    <div class="arch-arrow">→</div>
+                    <div class="arch-layer" data-layer="pool1">
+                        <div class="arch-box">Pool1<br>13×13×16</div>
+                    </div>
+                    <div class="arch-arrow">→</div>
+                    <div class="arch-layer" data-layer="conv2">
+                        <div class="arch-box">Conv2<br>11×11×32</div>
+                    </div>
+                    <div class="arch-arrow">→</div>
+                    <div class="arch-layer" data-layer="pool2">
+                        <div class="arch-box">Pool2<br>5×5×32</div>
+                    </div>
+                    <div class="arch-arrow">→</div>
+                    <div class="arch-layer" data-layer="fc">
+                        <div class="arch-box">FC<br>64→10</div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>TensorFlow.js を使用した CNN 特徴可視化デモ</p>
+        </footer>
+    </div>
+
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="loading-spinner"></div>
+        <p id="loading-status">モデルを読み込み中...</p>
+        <div class="progress-bar" id="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <p id="loading-detail"></p>
+    </div>
+
+    <script src="mnist-data.js"></script>
+    <script src="cnn-model.js"></script>
+    <script src="visualization.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
